@@ -79,6 +79,5 @@ class TestDuplicateCleaner(unittest.TestCase):
         with self.assertRaises(KeyError):
             cleaner.clean(self.data)
 
-
 if __name__ == "__main__":
     unittest.main()
