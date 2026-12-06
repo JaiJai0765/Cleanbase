@@ -79,5 +79,55 @@ class TestDuplicateCleaner(unittest.TestCase):
         with self.assertRaises(KeyError):
             cleaner.clean(self.data)
 
+    def test_no_duplicates(self):
+        """Verify that unique records remain unchanged."""
+        data = pd.DataFrame({
+            "ID": [1, 2, 3],
+            "Value": [10, 20, 30]
+        })
+
+        self.assertEqual(
+            self.cleaner.count_duplicates(data), 0
+        )
+
+        result = self.cleaner.clean(data)
+        pd.testing.assert_frame_equal(result, data)
+
+    def test_empty_dataframe(self):
+        """Verify that empty DataFrames are handled."""
+        data = pd.DataFrame(columns=["ID", "Value"])
+
+        self.assertEqual(
+            self.cleaner.count_duplicates(data), 0
+        )
+
+        self.assertTrue(self.cleaner.clean(data).empty)
+
+    def test_subset_encapsulation(self):
+        """Verify that the internal subset is protected."""
+        columns = ["ID"]
+        cleaner = DuplicateCleaner(subset=columns)
+
+        columns.append("Value")
+
+        returned_subset = cleaner.subset
+        returned_subset.append("Name")
+
+        self.assertEqual(cleaner.subset, ["ID"])
+
+    def test_remove_duplicates_subset(self):
+        """Verify duplicate removal using selected columns."""
+        data = pd.DataFrame({
+            "ID": [1, 1, 2],
+            "Value": [10, 20, 30]
+        })
+
+        cleaner = DuplicateCleaner(subset=["ID"])
+
+        expected = data.iloc[[0, 2]].copy()
+        result = cleaner.clean(data)
+
+        pd.testing.assert_frame_equal(result, expected)
+
 if __name__ == "__main__":
     unittest.main()
