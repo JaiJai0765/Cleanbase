@@ -1,10 +1,9 @@
-"""CleanBase: A Python library for data cleaning."""
+"""CleanBase - data cleaning library."""
 
-from .base import BaseCleaner
-from .dataset import Dataset
-from .missing import MissingValueCleaner
-from .duplicates import DuplicateCleaner
-from .text import TextCleaner
-from .pipeline import CleaningPipeline
+from cleanbase.base import BaseCleaner
+from cleanbase.dataset import Dataset
 
-__version__ = "0.1.0"
+__all__ = [
+    "BaseCleaner",
+    "Dataset",
+]
