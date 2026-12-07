@@ -1,0 +1,12 @@
+README.md
+pyproject.toml
+cleanbase/__init__.py
+cleanbase/base.py
+cleanbase/dataset.py
+cleanbase.egg-info/PKG-INFO
+cleanbase.egg-info/SOURCES.txt
+cleanbase.egg-info/dependency_links.txt
+cleanbase.egg-info/requires.txt
+cleanbase.egg-info/top_level.txt
+tests/test_base.py
+tests/test_dataset.py

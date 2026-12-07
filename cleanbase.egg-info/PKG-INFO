@@ -1,0 +1,12 @@
+Metadata-Version: 2.4
+Name: cleanbase
+Version: 0.1.0
+Summary: A Python library for data cleaning and preprocessing using object-oriented programming.
+Author: Aranjuez, Balistoy, Mier, Pugoy, Quipanes
+License-Expression: MIT
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: pandas>=2.0
+
+# OOP-Final-Project
+Building and Publishing a Python Library for Data Science
