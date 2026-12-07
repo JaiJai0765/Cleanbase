@@ -64,3 +64,5 @@ Developed by CleanBased.
 - Quipanes - CleaningPipeline
 
 ## License
+
+- MIT License
