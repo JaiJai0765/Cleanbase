@@ -25,15 +25,26 @@ def main() -> None:
     print("CLEANBASE: DATA CLEANING LIBRARY")
     print("=" * 60)
 
-    filename = input("Enter CSV filename: ").strip()
+    filename = input("Enter CSV filename or path: ").strip()
 
-    csv_path = Path(__file__).resolve().parent / "data" / filename
-
+    if not filename:
+        print("Error: Please enter a CSV filename.")
+        return
+    
+    csv_path = Path(filename)
+    
+    if not csv_path.is_file():
+        csv_path = Path(__file__).resolve().parent / "data" / filename
+    
     if not csv_path.is_file():
         print("Error: CSV file not found.")
         return
 
-    dataset = Dataset.load_csv(str(csv_path))
+    try:
+        dataset = Dataset.load_csv(str(csv_path))
+    except (OSError, ValueError) as error:
+        print("Error loading CSV:", error)
+        return
     original_data = dataset.get_data()
 
     print("\n1. ORIGINAL DATASET")
@@ -52,7 +63,7 @@ def main() -> None:
     ).columns.tolist()
 
     duplicate_cleaner = DuplicateCleaner()
-
+    
     missing_cleaner = MissingValueCleaner(
         strategy="drop"
     )
@@ -67,9 +78,7 @@ def main() -> None:
 
         pipeline.add_cleaner(text_cleaner)
 
-    pipeline.add_cleaner(duplicate_cleaner)
     pipeline.add_cleaner(missing_cleaner)
-
     pipeline.add_cleaner(duplicate_cleaner)
 
     print("\n2. DETECTED DATA QUALITY ISSUES")
@@ -123,7 +132,12 @@ def main() -> None:
 
     print(comparison)
 
+    print("\n7. ORIGINAL DATASET PRESERVATION")
+    print("-" * 60)
+    print("Original dataset unchanged:",
+        dataset.get_data().equals(original_data))
+    
     print("\nCleaning process completed.")
-
+    
 if __name__ == "__main__":
     main()
