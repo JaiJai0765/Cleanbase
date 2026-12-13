@@ -84,10 +84,10 @@ class MissingValueCleaner(BaseCleaner):
             if cleaned[column].isna().all():
                 continue
 
-        median_value = cleaned[column].median()
+            median_value = cleaned[column].median()
 
-        if pd.notna(median_value):
-            cleaned[column] = cleaned[column].fillna(median_value)
+            if pd.notna(median_value):
+                cleaned[column] = cleaned[column].fillna(median_value)
 
         return cleaned   
 
