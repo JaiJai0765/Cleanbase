@@ -102,23 +102,35 @@ python -m twine check --strict dist/*
 These distribution files are prepared for publication on
 TestPyPI and PyPI.
 
+
 ## Quick Start
 
-Import CleanBase and load a CSV dataset:
+Import CleanBase and create a sample dataset:
 
 ```python
+import pandas as pd
 from cleanbase import Dataset
 
-dataset = Dataset.load_csv(
-    "data/sampledata_dirty_cafe_sales.csv"
-)
+data = pd.DataFrame({
+    "Name": ["Ana", "Ben", "Maria"],
+    "Age": [20, None, 24]
+})
+
+dataset = Dataset(data)
 
 print(dataset.inspect())
 ```
 
 The inspect() method provides information about the dataset,
-including the number of rows and columns, missing values,
-duplicate records, and column data types.
+including its dimensions, missing values, duplicate records,
+and column data types.
+
+To load an existing CSV file:
+
+```python
+dataset = Dataset.load_csv("your_dataset.csv")
+print(dataset.inspect())
+```
 
 ## Library Classes
 
@@ -220,6 +232,20 @@ python -m unittest discover -s tests -p "test_duplicates.py" -v
 
 The tests cover cleaning operations, input validation,
 original data preservation, and pipeline integration.
+
+
+## Limitations
+
+- CleanBase is designed for structured data using pandas DataFrames.
+- Placeholder strings such as UNKNOWN and ERROR are not
+  automatically recognized as missing values.
+- Statistical replacement requires valid values from which
+  the replacement statistic can be calculated.
+- Removing rows with missing values may result in significant
+  data loss.
+- Cleaning results may depend on the order of registered cleaners.
+- CleanBase does not automatically determine the most appropriate
+  cleaning strategy for every dataset.
 
 ## Contributors
 
