@@ -4,30 +4,15 @@
 import pandas as pd
 from .base import BaseCleaner
 
-
 class DuplicateCleaner(BaseCleaner):
     """Identify and remove duplicate records from a DataFrame.
 
-    Duplicate records can be identified using all columns or a
-    specified subset of columns. The first occurrence of each
-    duplicate record is retained.
-
     Attributes:
         _subset (list[str] | None): Columns used to identify
-            duplicate records. None means all columns are used.
-    """
+            duplicate records. None means all columns are used."""
 
     def __init__(self, subset: list[str] | None = None):
-        """Initialize the DuplicateCleaner object.
-
-        Args:
-            subset (list[str] | None): Columns used for duplicate
-                comparison. Defaults to None.
-
-        Raises:
-            TypeError: If subset is not a list of strings or None.
-            ValueError: If subset is an empty list.
-        """
+        """Initialize the DuplicateCleaner object."""
         if subset is not None:
             if not isinstance(subset, list):
                 raise TypeError("Subset must be a list or None.")
@@ -42,32 +27,23 @@ class DuplicateCleaner(BaseCleaner):
 
     @property
     def subset(self) -> list[str] | None:
-        """Return the columns used for duplicate comparison.
-
-        Returns:
-            list[str] | None: A copy of the selected columns,
-                or None if all columns are used.
-        """
+        """Return the columns used for duplicate comparison."""
         return self._subset.copy() if self._subset is not None else None
 
+    def _validate_subset(self, data: pd.DataFrame) -> None:
+        """Check whether the selected columns exist in the DataFrame."""
+
+        if self._subset is not None:
+            for column in self._subset:
+                if column not in data.columns:
+                    raise KeyError(
+                        f"Column '{column}' does not exist in the DataFrame."
+                    )
+
     def count_duplicates(self, data: pd.DataFrame) -> int:
-        """Count duplicate records in the given DataFrame.
-
-        The first occurrence of each record is not counted
-        as a duplicate.
-
-        Args:
-            data (pd.DataFrame): DataFrame to inspect.
-
-        Returns:
-            int: Number of duplicate records.
-
-        Raises:
-            TypeError: If data is not a Pandas DataFrame.
-            KeyError: If a selected column does not exist.
-        """
-        if not isinstance(data, pd.DataFrame):
-            raise TypeError("Data must be a Pandas DataFrame.")
+        """Count duplicate records in the given DataFrame."""
+        self._validate_dataframe(data)
+        self._validate_subset(data)
 
         return int(
             data.duplicated(
@@ -77,23 +53,9 @@ class DuplicateCleaner(BaseCleaner):
         )
 
     def remove_duplicates(self, data: pd.DataFrame) -> pd.DataFrame:
-        """Remove duplicate records from the given DataFrame.
-
-        The first occurrence of each duplicate record is retained.
-        The original DataFrame remains unchanged.
-
-        Args:
-            data (pd.DataFrame): DataFrame to clean.
-
-        Returns:
-            pd.DataFrame: A new DataFrame without duplicate records.
-
-        Raises:
-            TypeError: If data is not a Pandas DataFrame.
-            KeyError: If a selected column does not exist.
-        """
-        if not isinstance(data, pd.DataFrame):
-            raise TypeError("Data must be a Pandas DataFrame.")
+        """Remove duplicate records from the given DataFrame."""
+        self._validate_dataframe(data)
+        self._validate_subset(data)
 
         return data.drop_duplicates(
             subset=self._subset,
@@ -101,18 +63,5 @@ class DuplicateCleaner(BaseCleaner):
         ).copy()
 
     def clean(self, data: pd.DataFrame) -> pd.DataFrame:
-        """Execute the duplicate cleaning operation.
-
-        Overrides the abstract clean method of BaseCleaner.
-
-        Args:
-            data (pd.DataFrame): DataFrame to clean.
-
-        Returns:
-            pd.DataFrame: A cleaned copy without duplicate records.
-
-        Raises:
-            TypeError: If data is not a Pandas DataFrame.
-            KeyError: If a selected column does not exist.
-        """
+        """Execute the duplicate cleaning operation."""
         return self.remove_duplicates(data)
