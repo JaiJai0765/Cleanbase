@@ -1,5 +1,15 @@
+# Python-generated files
 __pycache__/
 *.pyc
+
+# Virtual environments
 .venv/
 venv/
+
+# Temporary testing files
 check_modules.py
+
+# Package build files
+build/
+dist/
+*.egg-info/
