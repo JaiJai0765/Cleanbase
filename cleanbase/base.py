@@ -12,6 +12,10 @@ class BaseCleaner(ABC):
     (MissingValueCleaner, DuplicateCleaner, TextCleaner) must inherit
     from it and write its own clean() method.
     """
+    def _validate_dataframe(data: pd.DataFrame) -> None:
+        """Raise TypeError if data is not a DataFrame."""
+        if not isinstance(data, pd.DataFrame):
+            raise TypeError("data must be a pandas DataFrame")
 
     @abstractmethod
     def clean(self, data: pd.DataFrame) -> pd.DataFrame:
