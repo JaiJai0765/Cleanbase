@@ -23,7 +23,7 @@ class TextCleaner(BaseCleaner):
             raise TypeError("Case must be a string.")
 
         if case not in ["lower", "upper", "title"]:
-            raise ValueError("Invalid case option")
+            raise ValueError("Case must be 'lower', 'upper', or 'title'.")
 
         self._columns = columns.copy()
         self._case = case
@@ -38,17 +38,24 @@ class TextCleaner(BaseCleaner):
         """Return the desired case."""
         return self._case
 
+    def _validate_columns(self, data: pd.DataFrame) -> None:
+        """Check whether all selected columns exist."""
+
+        for column in self._columns:
+            if column not in data.columns:
+                raise KeyError(
+                    f"Column '{column}' does not exist in the DataFrame."
+                )
+
     def strip_spaces(self, data: pd.DataFrame) -> pd.DataFrame:
         """Strip surrounding whitespace from strings in selected columns."""
-        if not isinstance(data, pd.DataFrame):
-            raise TypeError("data must be a DataFrame")
+
+        self._validate_dataframe(data)
+        self._validate_columns(data)
 
         result = data.copy()
 
         for column in self._columns:
-            if column not in result.columns:
-                raise ValueError(f"Column '{column}' not found")
-
             result[column] = result[column].map(
                 lambda value: value.strip()
                 if isinstance(value, str) else value
@@ -58,15 +65,13 @@ class TextCleaner(BaseCleaner):
 
     def standardize_case(self, data: pd.DataFrame) -> pd.DataFrame:
         """Convert strings to the desired case, preserving nonstrings."""
-        if not isinstance(data, pd.DataFrame):
-            raise TypeError("data must be a DataFrame")
+
+        self._validate_dataframe(data)
+        self._validate_columns(data)
 
         result = data.copy()
 
         for column in self._columns:
-            if column not in result.columns:
-                raise ValueError(f"Column '{column}' not found")
-
             result[column] = result[column].map(
                 lambda value: getattr(value, self._case)()
                 if isinstance(value, str) else value
