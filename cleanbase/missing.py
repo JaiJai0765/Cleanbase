@@ -64,10 +64,13 @@ class MissingValueCleaner(BaseCleaner):
         cleaned = data.copy()
 
         for column in cleaned.select_dtypes(include="number").columns:
-            mean_value = cleaned[column].mean()
+            if cleaned[column].isna().all():
+                continue
 
-            if pd.notna(mean_value):
-                cleaned[column] = cleaned[column].fillna(mean_value)
+        mean_value = cleaned[column].mean()
+
+        if pd.notna(mean_value):
+            cleaned[column] = cleaned[column].fillna(mean_value)
 
         return cleaned
 
@@ -78,10 +81,13 @@ class MissingValueCleaner(BaseCleaner):
         cleaned = data.copy()
 
         for column in cleaned.select_dtypes(include="number").columns:
-            median_value = cleaned[column].median()
+            if cleaned[column].isna().all():
+                continue
 
-            if pd.notna(median_value):
-                cleaned[column] = cleaned[column].fillna(median_value)
+        median_value = cleaned[column].median()
+
+        if pd.notna(median_value):
+            cleaned[column] = cleaned[column].fillna(median_value)
 
         return cleaned   
 
