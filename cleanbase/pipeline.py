@@ -1,45 +1,62 @@
 """pipeline.py - run several cleaners one after another."""
 
 import pandas as pd
-
+from copy import deepcopy
 from .base import BaseCleaner
+from .dataset import Dataset
 
 
 class CleaningPipeline:
-    """Holds a list of cleaners and applies them in order (composition).
+    """Execute cleaning operations and generate a cleaningreport."""
 
-    Example:
-        pipeline = CleaningPipeline()
-        pipeline.add_cleaner(TextCleaner(["name"], case="title"))
-        cleaned = pipeline.run(df)
-    """
+    def __init__(self, dataset:Dataset):
+        """Initialize the cleaning pipeline with a dataset."""
+        if not isinstance(dataset, Dataset):
+            raise TypeError("dataset must be an instance of Dataset")
+        self.dataset = dataset
+        self.cleaners = list[BaseCleaner] = []
+        self.report: dict | None = None
 
-    def __init__(self, cleaners=None):
-        """Start empty, or with a list of cleaners."""
-        self.__cleaners = []
-        for cleaner in cleaners or []:
-            self.add_cleaner(cleaner)
-
-    def add_cleaner(self, cleaner: BaseCleaner):
-        """Add a cleaner to the end. Returns self so calls can be chained."""
+    def add_cleaner(self, cleaner: BaseCleaner) -> None:
+        """Register a cleaner to be applied in the pipeline."""
         if not isinstance(cleaner, BaseCleaner):
             raise TypeError("cleaner must inherit from BaseCleaner")
         self.__cleaners.append(cleaner)
-        return self
+        self._report = None
 
-    def run(self, data: pd.DataFrame) -> pd.DataFrame:
+    def run(self) -> pd.DataFrame:
         """Return a cleaned copy of data. The original is not changed."""
-        if not isinstance(data, pd.DataFrame):
-            raise TypeError("data must be a pandas DataFrame")
-        result = data.copy()
-        for cleaner in self.__cleaners:
-            result = cleaner.clean(result)  # polymorphism
-        return result
+        self._report = None
+        data = self._dataset.get_data()
+        before = self._summarize(data)
 
-    def __len__(self) -> int:
-        """Number of cleaners in the pipeline."""
-        return len(self.__cleaners)
+        for cleaner in self._cleaners:
+            data = cleaner.clean(data)
+            if not isinstance(data, pd.DataFrame):
+                raise TypeError("clean() must return a DataFrame")
 
-    def __repr__(self) -> str:
-        names = ", ".join(type(c).__name__ for c in self.__cleaners)
-        return f"CleaningPipeline([{names}])"
+        after = self._summarize(data)
+
+        self._report = {
+            "before": before,
+            "after": after,
+            "rows_removed": before["rows"] - after["rows"]
+        }
+
+        return data
+
+    @staticmethod
+    def _summarize(data: pd.DataFrame) -> dict:
+        """Count rows, columns, missing cells and exact duplicate rows."""
+        return {
+            "rows": len(data),
+            "columns": len(data.columns),
+            "missing_values": int(data.isna().sum().sum()),
+            "duplicate_rows": int(data.duplicated().sum())
+        }
+
+    def generate_report(self) -> dict:
+        """Return the cleaning report."""
+        if self._report is None:
+            raise ValueError("No report available. Run the pipeline first.")
+        return deepcopy(self._report)
