@@ -5,7 +5,7 @@ from pathlib import Path
 README = Path(__file__).resolve().parent / "README.md"
 
 setup(
-    name="cleanbase",
+    name="cleanbaseically",
     version="0.1.0",
     author="CleanBaseically",
     description="A Python library for data cleaning and preprocessing.",

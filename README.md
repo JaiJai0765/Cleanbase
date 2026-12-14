@@ -45,10 +45,24 @@ for further analysis.
 
 ## Installation
 
+CleanBase is distributed on PyPI under the name `cleanbaseically` due to PyPI's project naming restrictions. However, the library retains its original Python import name, `cleanbase`.
+
+Install the package using:
+
+```bash
+pip install cleanbaseically
+```
+
+Import the library using:
+
+```python
+from cleanbase import Dataset, CleaningPipeline
+```
+
 ### Install from PyPI
 
 ```bash
-pip install cleanbase
+pip install cleanbaseically
 ```
 
 The required pandas dependency will be installed automatically.
@@ -56,7 +70,7 @@ The required pandas dependency will be installed automatically.
 Verify the installation:
 
 ```bash
-python -m pip show cleanbase
+python -m pip show cleanbaseically
 ```
 
 ### Install from Source
@@ -95,8 +109,8 @@ python -m build
 The build process generates two distribution files inside the
 dist/ directory:
 
-- cleanbase-0.1.0.tar.gz
-- cleanbase-0.1.0-py3-none-any.whl
+- cleanbaseically-0.1.0.tar.gz
+- cleanbaseically-0.1.0-py3-none-any.whl
 
 Validate the generated distribution files:
 
