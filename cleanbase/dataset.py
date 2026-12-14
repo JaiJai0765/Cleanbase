@@ -19,7 +19,7 @@ class Dataset:
         self.__data = data.copy()  # copy, so outside changes cannot affect us
 
     @staticmethod
-    def load_csv(path: str):
+    def load_csv(path: str) -> "Dataset":
         """Read a CSV file and return it as a Dataset.
 
         pandas raises FileNotFoundError if the file does not exist
