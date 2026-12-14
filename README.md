@@ -1,4 +1,3 @@
-
 # CleanBase
 
 A Python library for data cleaning and preprocessing.
@@ -46,26 +45,32 @@ for further analysis.
 
 ## Installation
 
-Clone the GitHub repository or download it as a ZIP file.
-
-Open the project folder in your terminal and install CleanBase:
+### Install from PyPI
 
 ```bash
-python -m pip install .
+pip install cleanbase
 ```
 
 The required pandas dependency will be installed automatically.
-
-For development purposes, install CleanBase in editable mode:
-
-```bash
-python -m pip install -e .
-```
 
 Verify the installation:
 
 ```bash
 python -m pip show cleanbase
+```
+
+### Install from Source
+
+Clone the [GitHub repository](https://github.com/JaiJai0765/Cleanbase) or download it as a ZIP file. Open the project folder in your terminal and run:
+
+```bash
+python -m pip install .
+```
+
+For development purposes, install CleanBase in editable mode:
+
+```bash
+python -m pip install -e .
 ```
 
 ## Building the Package
@@ -99,13 +104,9 @@ Validate the generated distribution files:
 python -m twine check --strict dist/*
 ```
 
-These distribution files are prepared for publication on
-TestPyPI and PyPI.
-
+These distribution files can be used for publication on TestPyPI and PyPI.
 
 ## Quick Start
-
-Import CleanBase and create a sample dataset:
 
 ```python
 import pandas as pd
@@ -117,7 +118,6 @@ data = pd.DataFrame({
 })
 
 dataset = Dataset(data)
-
 print(dataset.inspect())
 ```
 
@@ -233,19 +233,19 @@ python -m unittest discover -s tests -p "test_duplicates.py" -v
 The tests cover cleaning operations, input validation,
 original data preservation, and pipeline integration.
 
+## Testing and Verification
+
+CleanBase v0.1.0 was published to [TestPyPI](https://test.pypi.org/project/cleanbase/0.1.0/) for pre-release verification. The package was installed in a separate virtual environment, and all six class imports, dependency checks, the cleaning pipeline, and supported cleaning strategies were verified. The project passed 57 unit tests, and the installed package successfully processed three CSV datasets, including cafe sales and retail store sales data.
 
 ## Limitations
 
 - CleanBase is designed for structured data using pandas DataFrames.
-- Placeholder strings such as UNKNOWN and ERROR are not
-  automatically recognized as missing values.
-- Statistical replacement requires valid values from which
-  the replacement statistic can be calculated.
-- Removing rows with missing values may result in significant
-  data loss.
-- Cleaning results may depend on the order of registered cleaners.
-- CleanBase does not automatically determine the most appropriate
-  cleaning strategy for every dataset.
+- Placeholder strings such as `UNKNOWN` and `ERROR` are not automatically recognized as missing values.
+- Statistical replacement requires valid values from which to calculate the replacement statistic.
+- Removing rows containing missing values may result in significant data loss.
+- Cleaning results depend on the selected columns, strategies, and order of operations.
+- Text standardization may be inappropriate for case-sensitive identifiers.
+- CleanBase does not automatically determine the most appropriate cleaning strategy for every dataset.
 
 ## Contributors
 
@@ -263,4 +263,4 @@ Developed by CleanBaseically.
 
 CleanBase is licensed under the MIT License.
 
-See the LICENSE file for more information.
+See the [LICENSE](https://github.com/JaiJai0765/OOP-Final-Project/blob/main/LICENSE) file for more information.
